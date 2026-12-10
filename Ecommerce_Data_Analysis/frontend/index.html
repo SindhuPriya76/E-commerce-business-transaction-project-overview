@@ -7,10 +7,88 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>E-Commerce Transaction Dashboard</h1>
-    <p>The interactive dashboard will be implemented in a later milestone.</p>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">EC</span><span>E-Commerce Analytics</span></div>
+    <nav aria-label="Dashboard navigation">
+      <a class="nav-link active" href="#overview">Overview</a>
+      <a class="nav-link" href="#monthly">Monthly Sales</a>
+      <a class="nav-link" href="#category">Categories</a>
+      <a class="nav-link" href="#payments">Payments</a>
+      <a class="nav-link" href="#discounts">Discounts</a>
+      <a class="nav-link" href="#customers">Customers</a>
+      <a class="nav-link" href="#orders">Orders</a>
+      <a class="nav-link" href="#weekday">Day Type</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="page-header" id="overview">
+      <div>
+        <p class="eyebrow">BUSINESS PERFORMANCE</p>
+        <h1>Transaction Dashboard</h1>
+      </div>
+      <button id="refresh-button" class="refresh-button" type="button">Refresh data</button>
+    </header>
+
+    <section class="filters" aria-label="Dashboard filters">
+      <label>Category
+        <select id="category-filter"><option value="all">All categories</option></select>
+      </label>
+      <label>Payment method
+        <select id="payment-filter"><option value="all">All methods</option></select>
+      </label>
+      <label>Year
+        <select id="year-filter"><option value="all">All years</option></select>
+      </label>
+      <label>Month
+        <select id="month-filter"><option value="all">All months</option></select>
+      </label>
+    </section>
+
+    <div id="status-message" class="status-message" role="status"></div>
+
+    <section class="kpi-grid" aria-label="KPI summary">
+      <article class="kpi-card"><span>Total Revenue</span><strong id="kpi-revenue">-</strong><small>Final sales revenue</small></article>
+      <article class="kpi-card"><span>Total Transactions</span><strong id="kpi-transactions">-</strong><small>Processed orders</small></article>
+      <article class="kpi-card"><span>Average Order Value</span><strong id="kpi-aov">-</strong><small>Revenue per order</small></article>
+      <article class="kpi-card"><span>Unique Customers</span><strong id="kpi-customers">-</strong><small>Distinct user IDs</small></article>
+      <article class="kpi-card"><span>Total Discount</span><strong id="kpi-discount">-</strong><small>Discount amount</small></article>
+      <article class="kpi-card"><span>Avg. Discount</span><strong id="kpi-discount-pct">-</strong><small>Valid discount rates</small></article>
+    </section>
+
+    <section class="chart-grid">
+      <article class="chart-card wide" id="monthly">
+        <div class="chart-heading"><div><p>SALES TREND</p><h2>Monthly Revenue Analysis</h2></div></div>
+        <canvas id="monthly-chart"></canvas>
+      </article>
+      <article class="chart-card" id="category">
+        <div class="chart-heading"><p>CATEGORY PERFORMANCE</p><h2>Category-wise Revenue</h2></div>
+        <canvas id="category-chart"></canvas>
+      </article>
+      <article class="chart-card" id="payments">
+        <div class="chart-heading"><p>PAYMENT CHANNELS</p><h2>Payment Method Analysis</h2></div>
+        <canvas id="payment-chart"></canvas>
+      </article>
+      <article class="chart-card" id="discounts">
+        <div class="chart-heading"><p>PRICING</p><h2>Discount Distribution</h2></div>
+        <canvas id="discount-chart"></canvas>
+      </article>
+      <article class="chart-card" id="orders">
+        <div class="chart-heading"><p>ORDER SIZE</p><h2>Order Value Distribution</h2></div>
+        <canvas id="order-chart"></canvas>
+      </article>
+      <article class="chart-card" id="customers">
+        <div class="chart-heading"><p>CUSTOMER BEHAVIOR</p><h2>Top Customers</h2></div>
+        <canvas id="customer-chart"></canvas>
+      </article>
+      <article class="chart-card" id="weekday">
+        <div class="chart-heading"><p>SALES CALENDAR</p><h2>Weekday vs Weekend Revenue</h2></div>
+        <canvas id="weekday-chart"></canvas>
+      </article>
+    </section>
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

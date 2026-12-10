@@ -49,3 +49,17 @@ Outputs:
 - `reports/data_cleaning_report.md`
 
 The cleaning process does not delete outliers or repair mismatched prices, discounts, or final prices. It adds outlier flags and mismatch flags so source values remain traceable.
+
+## Milestone 6: KPI Calculation
+
+Run:
+
+```powershell
+venv\Scripts\python.exe Ecommerce_Data_Analysis\backend\main.py
+```
+
+The pipeline calculates transaction count, final revenue, average order value, discount totals and average, unique customers/products, top category, top payment method, monthly revenue, weekday revenue, and weekend revenue.
+
+The KPI report is written to:
+
+- `reports/kpi_report.md`
