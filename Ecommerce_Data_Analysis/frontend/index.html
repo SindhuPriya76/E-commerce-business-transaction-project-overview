@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>E-Commerce Transaction Dashboard</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <aside class="sidebar">
@@ -12,6 +12,8 @@
     <nav aria-label="Dashboard navigation">
       <a class="nav-link active" href="#overview">Overview</a>
       <a class="nav-link" href="#monthly">Monthly Sales</a>
+      <a class="nav-link" href="#yearly">Yearly Sales</a>
+      <a class="nav-link" href="#quarterly">Quarterly Sales</a>
       <a class="nav-link" href="#category">Categories</a>
       <a class="nav-link" href="#payments">Payments</a>
       <a class="nav-link" href="#discounts">Discounts</a>
@@ -61,6 +63,14 @@
         <div class="chart-heading"><div><p>SALES TREND</p><h2>Monthly Revenue Analysis</h2></div></div>
         <canvas id="monthly-chart"></canvas>
       </article>
+      <article class="chart-card" id="yearly">
+        <div class="chart-heading"><p>ANNUAL PERFORMANCE</p><h2>Year-wise Revenue</h2></div>
+        <canvas id="year-chart"></canvas>
+      </article>
+      <article class="chart-card" id="quarterly">
+        <div class="chart-heading"><p>QUARTERLY PERFORMANCE</p><h2>Quarter-wise Revenue</h2></div>
+        <canvas id="quarter-chart"></canvas>
+      </article>
       <article class="chart-card" id="category">
         <div class="chart-heading"><p>CATEGORY PERFORMANCE</p><h2>Category-wise Revenue</h2></div>
         <canvas id="category-chart"></canvas>
@@ -70,11 +80,11 @@
         <canvas id="payment-chart"></canvas>
       </article>
       <article class="chart-card" id="discounts">
-        <div class="chart-heading"><p>PRICING</p><h2>Discount Distribution</h2></div>
+        <div class="chart-heading"><p>PRICING</p><h2>Discount Tier Analysis</h2></div>
         <canvas id="discount-chart"></canvas>
       </article>
       <article class="chart-card" id="orders">
-        <div class="chart-heading"><p>ORDER SIZE</p><h2>Order Value Distribution</h2></div>
+        <div class="chart-heading"><p>ORDER SIZE</p><h2>Order Value Category</h2></div>
         <canvas id="order-chart"></canvas>
       </article>
       <article class="chart-card" id="customers">
@@ -89,6 +99,8 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="script.js"></script>
+  <script src="js/filters.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/dashboard.js"></script>
 </body>
 </html>

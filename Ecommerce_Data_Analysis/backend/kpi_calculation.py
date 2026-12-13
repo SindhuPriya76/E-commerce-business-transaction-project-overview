@@ -144,7 +144,7 @@ def weekend_weekday_revenue(df: pd.DataFrame) -> tuple[float, float]:
         weekend = df["is_weekend"].fillna(False).astype(bool)
     elif "purchase_date" in df:
         dates = pd.to_datetime(df["purchase_date"], errors="coerce")
-        weekend = dates.dt.dayofweek >= 5
+        weekend = dates.dt.day_of_week >= 5
     else:
         return 0.0, 0.0
 
@@ -154,12 +154,71 @@ def weekend_weekday_revenue(df: pd.DataFrame) -> tuple[float, float]:
     )
 
 
+def revenue_by_column(df: pd.DataFrame, column: str) -> pd.Series:
+    """Return final revenue grouped by a source or derived column."""
+    if column not in df:
+        return pd.Series(dtype="float64")
+    prepared = df.copy()
+    revenue = pd.to_numeric(
+        prepared["revenue_inr"]
+        if "revenue_inr" in prepared
+        else prepared["final_price_inr"],
+        errors="coerce",
+    )
+    prepared["revenue_inr"] = revenue
+    return (
+        prepared.dropna(subset=[column])
+        .assign(group=prepared[column].fillna("Unknown").astype(str))
+        .groupby("group", sort=True)["revenue_inr"]
+        .sum()
+        .astype(float)
+    )
+
+
+def year_revenue(df: pd.DataFrame) -> pd.Series:
+    """Calculate revenue by order year."""
+    if "order_year" in df:
+        return revenue_by_column(df, "order_year")
+    if "purchase_date" not in df:
+        return pd.Series(dtype="float64")
+    prepared = df.copy()
+    prepared["order_year"] = pd.to_datetime(
+        prepared["purchase_date"], errors="coerce"
+    ).dt.year
+    return revenue_by_column(prepared, "order_year")
+
+
+def quarter_revenue(df: pd.DataFrame) -> pd.Series:
+    """Calculate revenue by order quarter."""
+    if "order_quarter" in df:
+        return revenue_by_column(df, "order_quarter")
+    if "purchase_date" not in df:
+        return pd.Series(dtype="float64")
+    prepared = df.copy()
+    dates = pd.to_datetime(prepared["purchase_date"], errors="coerce")
+    prepared["order_quarter"] = "Q" + dates.dt.quarter.astype("Int64").astype("string")
+    return revenue_by_column(prepared, "order_quarter")
+
+
+def weekday_revenue(df: pd.DataFrame) -> pd.Series:
+    """Calculate revenue by weekday name."""
+    if "order_weekday" in df:
+        return revenue_by_column(df, "order_weekday")
+    if "purchase_date" not in df:
+        return pd.Series(dtype="float64")
+    prepared = df.copy()
+    prepared["order_weekday"] = pd.to_datetime(
+        prepared["purchase_date"], errors="coerce"
+    ).dt.day_name()
+    return revenue_by_column(prepared, "order_weekday")
+
+
 def calculate_all_kpis(df: pd.DataFrame) -> dict[str, Any]:
     """Calculate every Milestone 6 KPI and preserve reusable sub-results."""
     prepared = add_revenue_column(df)
     highest_category, category_revenue = highest_revenue_category(prepared)
     payment_method, payment_count = most_used_payment_method(prepared)
-    weekend_revenue, weekday_revenue = weekend_weekday_revenue(prepared)
+    weekend_revenue, weekday_total_revenue = weekend_weekday_revenue(prepared)
 
     return {
         "total_transactions": total_transactions(prepared),
@@ -174,8 +233,11 @@ def calculate_all_kpis(df: pd.DataFrame) -> dict[str, Any]:
         "most_used_payment_method": payment_method,
         "most_used_payment_method_count": payment_count,
         "monthly_revenue": monthly_revenue(prepared),
+        "year_revenue": year_revenue(prepared),
+        "quarter_revenue": quarter_revenue(prepared),
+        "weekday_revenue_by_day": weekday_revenue(prepared),
         "weekend_revenue": weekend_revenue,
-        "weekday_revenue": weekday_revenue,
+        "weekday_revenue": weekday_total_revenue,
     }
 
 

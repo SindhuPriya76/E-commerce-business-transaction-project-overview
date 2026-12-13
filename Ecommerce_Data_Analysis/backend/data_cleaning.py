@@ -3,6 +3,7 @@
 import re
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 
@@ -222,7 +223,7 @@ def validate_calculated_date_columns(df: pd.DataFrame) -> tuple[pd.DataFrame, di
         "order_quarter": "Q" + dates.dt.quarter.astype("Int64").astype("string"),
         "order_day": dates.dt.day,
         "order_weekday": dates.dt.day_name(),
-        "is_weekend": dates.dt.dayofweek >= 5,
+        "is_weekend": dates.dt.day_of_week >= 5,
     }
 
     for column, values in derived.items():
@@ -278,11 +279,16 @@ def flag_numeric_outliers(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any
     ]
     for column in outlier_columns:
         numeric = pd.to_numeric(cleaned[column], errors="coerce")
-        q1 = numeric.quantile(0.25)
-        q3 = numeric.quantile(0.75)
-        iqr = q3 - q1
-        lower = q1 - 1.5 * iqr
-        upper = q3 + 1.5 * iqr
+        valid = numeric.dropna().to_numpy(dtype=float)
+        if len(valid):
+            q1 = float(np.quantile(valid, 0.25))
+            q3 = float(np.quantile(valid, 0.75))
+        else:
+            q1 = np.nan
+            q3 = np.nan
+        iqr = q3 - q1 if np.isfinite(q1) and np.isfinite(q3) else np.nan
+        lower = q1 - 1.5 * iqr if np.isfinite(iqr) else np.nan
+        upper = q3 + 1.5 * iqr if np.isfinite(iqr) else np.nan
         flag = numeric.notna() & ((numeric < lower) | (numeric > upper))
         cleaned[f"{column}_outlier"] = flag
         audit[column] = {

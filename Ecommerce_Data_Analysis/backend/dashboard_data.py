@@ -57,6 +57,19 @@ def build_dashboard_payload(df: pd.DataFrame) -> dict[str, Any]:
         for month, revenue in monthly.items()
     ]
 
+    year_data = [
+        {"year": str(year), "revenue": round(float(revenue), 2)}
+        for year, revenue in kpis["year_revenue"].items()
+    ]
+    quarter_data = [
+        {"quarter": str(quarter), "revenue": round(float(revenue), 2)}
+        for quarter, revenue in kpis["quarter_revenue"].items()
+    ]
+    weekday_data = [
+        {"weekday": str(weekday), "revenue": round(float(revenue), 2)}
+        for weekday, revenue in kpis["weekday_revenue_by_day"].items()
+    ]
+
     categories = _sum_by(prepared, "category")
     payments = _sum_by(prepared, "payment_method")
     payment_counts = _count_by(prepared, "payment_method")
@@ -67,6 +80,7 @@ def build_dashboard_payload(df: pd.DataFrame) -> dict[str, Any]:
         [-float("inf"), 0, 10, 20, 30, 50, float("inf")],
         ["0%", "0-10%", "10-20%", "20-30%", "30-50%", ">50%"],
     )
+    discount_tiers = _sum_by(prepared, "discount_tier") if "discount_tier" in prepared else []
 
     order_values = prepared["revenue_inr"]
     order_distribution = _binned_count(
@@ -84,6 +98,18 @@ def build_dashboard_payload(df: pd.DataFrame) -> dict[str, Any]:
     top_customers = [
         {"customer": str(customer), "transactions": int(count)}
         for customer, count in customer_counts.head(10).items()
+    ]
+    customer_revenue = (
+        prepared.assign(user=df["user_id"].fillna("Unknown"))
+        .groupby("user", dropna=False)["revenue_inr"]
+        .sum()
+        .sort_values(ascending=False)
+        if "user_id" in prepared
+        else pd.Series(dtype="float64")
+    )
+    top_customer_revenue = [
+        {"customer": str(customer), "revenue": round(float(revenue), 2)}
+        for customer, revenue in customer_revenue.head(10).items()
     ]
 
     weekend_revenue = kpis["weekend_revenue"]
@@ -106,7 +132,40 @@ def build_dashboard_payload(df: pd.DataFrame) -> dict[str, Any]:
             if str(month).startswith(str(year) + "-")
         ))})
 
+    transaction_columns = [
+        "category",
+        "payment_method",
+        "order_year",
+        "order_month",
+        "order_month_name",
+        "order_year_month",
+        "order_quarter",
+        "order_weekday",
+        "is_weekend",
+        "order_value_category",
+        "discount_tier",
+        "discount_pct",
+        "discount_amount_inr",
+        "revenue_inr",
+        "user_id",
+    ]
+    transaction_frame = prepared[
+        [column for column in transaction_columns if column in prepared.columns]
+    ].copy()
+    transactions = []
+    for record in transaction_frame.to_dict(orient="records"):
+        clean_record = {}
+        for key, value in record.items():
+            if pd.isna(value):
+                clean_record[key] = None
+            elif hasattr(value, "item"):
+                clean_record[key] = value.item()
+            else:
+                clean_record[key] = value
+        transactions.append(clean_record)
+
     return {
+        "transactions": transactions,
         "kpis": {
             "total_transactions": kpis["total_transactions"],
             "total_revenue": round(kpis["total_revenue"], 2),
@@ -120,7 +179,11 @@ def build_dashboard_payload(df: pd.DataFrame) -> dict[str, Any]:
             "most_used_payment_method": kpis["most_used_payment_method"],
         },
         "monthly": monthly_data,
+        "yearly": year_data,
+        "quarterly": quarter_data,
+        "weekday": weekday_data,
         "categories": categories,
+        "discount_tiers": discount_tiers,
         "payment_methods": payment_counts,
         "payment_method_revenue": payments,
         "discount_distribution": discount_distribution,
@@ -129,6 +192,7 @@ def build_dashboard_payload(df: pd.DataFrame) -> dict[str, Any]:
             "unique_customers": kpis["total_unique_customers"],
             "repeat_customers": repeat_customers,
             "top_customers": top_customers,
+            "top_customer_revenue": top_customer_revenue,
         },
         "weekday_weekend": [
             {"label": "Weekday", "revenue": round(weekday_revenue, 2)},

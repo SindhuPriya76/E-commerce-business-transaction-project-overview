@@ -8,10 +8,12 @@ from data_loading import (
     write_inspection_report,
 )
 from pathlib import Path
+from shutil import copy2
 from data_cleaning import clean_ecommerce_data
 from data_preprocessing import save_cleaned_dataset, write_cleaning_report
 from kpi_calculation import calculate_all_kpis, write_kpi_report
 from dashboard_data import export_dashboard_data
+from exploratory_analysis import calculate_eda_payload, write_eda_report
 
 
 def run_milestone_2() -> int:
@@ -43,6 +45,8 @@ def run_milestone_3() -> int:
     cleaned, audit = clean_ecommerce_data(df)
 
     project_root = Path(__file__).resolve().parent.parent
+    original_copy = project_root / "dataset" / "original_dataset.csv"
+    copy2(DEFAULT_DATASET_PATH, original_copy)
     dataset_path = project_root / "dataset" / "cleaned_ecommerce_data.csv"
     report_path = project_root / "reports" / "data_cleaning_report.md"
 
@@ -53,12 +57,21 @@ def run_milestone_3() -> int:
         len(cleaned),
         report_path,
     )
+    eda_report_path = (
+        project_root / "reports" / "exploratory_analysis_report.md"
+    )
+    eda_payload = calculate_eda_payload(cleaned)
+    written_eda_report = write_eda_report(
+        eda_payload,
+        eda_report_path,
+    )
 
     print(f"Original rows: {original_rows}")
     print(f"Exact duplicate rows removed: {audit['duplicates_removed']}")
     print(f"Cleaned rows retained: {len(cleaned)}")
     print(f"Cleaned dataset written to: {saved_path}")
     print(f"Cleaning report written to: {written_report}")
+    print(f"EDA report written to: {written_eda_report}")
     return 0
 
 
@@ -108,10 +121,20 @@ def run_integrated_pipeline() -> int:
 
     cleaned, audit = clean_ecommerce_data(df)
     project_root = Path(__file__).resolve().parent.parent
+    original_copy = project_root / "dataset" / "original_dataset.csv"
+    copy2(DEFAULT_DATASET_PATH, original_copy)
 
     cleaned_path = save_cleaned_dataset(
         cleaned,
         project_root / "output" / "cleaned_dataset.csv",
+    )
+    frontend_cleaned_path = save_cleaned_dataset(
+        cleaned,
+        project_root / "frontend" / "data" / "processed_ecommerce.csv",
+    )
+    required_cleaned_path = save_cleaned_dataset(
+        cleaned,
+        project_root / "frontend" / "data" / "cleaned_data.csv",
     )
     report_path = write_cleaning_report(
         audit,
@@ -127,6 +150,7 @@ def run_integrated_pipeline() -> int:
     )
 
     print(f"Cleaned dataset: {cleaned_path}")
+    print(f"Frontend processed CSV: {frontend_cleaned_path}")
     print(f"Cleaning report: {report_path}")
     print(f"KPI report: {kpi_path}")
     print(f"Dashboard JSON: {json_path}")
